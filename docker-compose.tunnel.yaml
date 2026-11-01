@@ -1,0 +1,35 @@
+name: trilium
+x-logging: &default-logging
+  options:
+    max-size: '5m'
+    max-file: '1'
+  driver: json-file
+
+services:
+  app:
+    image: triliumnext/notes:latest
+    container_name: trilium-app
+    hostname: ${BASE_HOST_NAME:-$HOSTNAME}
+    restart: always
+    pull_policy: always
+    logging: *default-logging
+    environment:
+      TZ: ${TZ:-America/New_York}
+      CONTAINER_NAME: trilium-app
+      HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
+    volumes:
+      - './volumes/data/trilium:/home/node/trilium-data:z'
+    labels:
+      - 'cloudflare.enable=true'
+      - 'cloudflare.service=http://trilium-app:8080'
+      - 'cloudflare.hostname=${BASE_HOST_NAME:-$HOSTNAME}'
+    networks:
+      - trilium
+      - cloudflare
+
+networks:
+  trilium:
+    name: trilium
+    external: false
+  cloudflare:
+    external: true
