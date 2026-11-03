@@ -19,6 +19,12 @@ services:
       TZ: ${TZ:-America/New_York}
       CONTAINER_NAME: trilium-app
       HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
+    healthcheck:
+      test: ['CMD-SHELL', 'exec su-exec node sh /usr/src/app/docker_healthcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     ports:
       - '172.17.0.1:64373:8080'
     volumes:
